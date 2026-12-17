@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>VELORA — Tailored Clothing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts never hold up the page (or the suit) on a slow connection -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --white:#FFFFFF; --off:#F7F7F5; --navy:#0B1D3A; --navy2:#12294d;
+  --gold:#C9A66B; --gold-dark:#a8844c; --ink:#263147; --muted:#6b7385;
+  --line:#e4e1da; --serif:"Playfair Display",Georgia,serif; --sans:Inter,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);color:var(--navy);font-weight:500;margin:0;line-height:1.08}
+p{line-height:1.75}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+.eyebrow{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold-dark);font-weight:600;margin:0 0 18px}
+.eyebrow::before{content:"";display:inline-block;width:34px;height:1px;background:var(--gold);vertical-align:middle;margin-right:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border:1px solid var(--navy);
+ padding:15px 30px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;text-decoration:none;transition:.3s}
+.btn:hover{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.ghost:hover{background:var(--navy);color:#fff}
+.btn.light{background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
+.btn.light:hover{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+
+/* header */
+header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px}
+.logo{font-family:var(--serif);font-size:28px;letter-spacing:.28em;color:var(--navy);background:none;border:0;padding:8px 0;font-weight:600}
+.logo span{color:var(--gold)}
+nav.main{display:flex;gap:6px}
+nav.main button{background:none;border:0;padding:10px 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);position:relative}
+nav.main button::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:1px;background:var(--gold);transform:scaleX(0);transition:.3s;transform-origin:left}
+nav.main button:hover::after,nav.main button.active::after{transform:scaleX(1)}
+nav.main button.active{color:var(--navy);font-weight:600}
+.tools{display:flex;align-items:center;gap:8px}
+.bagbtn{display:flex;align-items:center;gap:9px;background:none;border:1px solid var(--line);padding:9px 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--navy)}
+.bagbtn:hover{border-color:var(--gold)}
+.count{background:var(--gold);color:var(--navy);border-radius:50%;width:21px;height:21px;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:0}
+.burger{display:none;background:none;border:1px solid var(--line);width:44px;padding:0;font-size:18px;color:var(--navy)}
+
+/* pages */
+.page{display:none}
+.page.on{display:block}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(100deg,#fff 55%,var(--off) 55%)}
+.hero-grid{position:relative;z-index:3;display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;min-height:640px;padding-top:32px;padding-bottom:36px}
+/* the 3D suit, standing in a boutique arch */
+.suit-stage{display:flex;flex-direction:column;height:664px;min-width:0}
+#scene{position:relative;flex:1;min-height:0;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+#scene:active{cursor:grabbing}
+#scene:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+#scene::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:4px;bottom:14px;
+ width:min(364px,86%);border-radius:999px 999px 0 0;border:1px solid #ded8cc;
+ background:linear-gradient(180deg,#f0eee8 0%,#e9e5dc 72%,#e2ddd2 100%)}
+#scene::after{content:"";position:absolute;left:50%;transform:translateX(-50%);top:16px;bottom:14px;
+ width:min(340px,80%);border-radius:999px 999px 0 0;border:1px solid rgba(201,166,107,.55);border-bottom:0;pointer-events:none}
+#scene canvas{position:relative;z-index:1;display:block}
+/* the suit as a still, on screen from the first paint; the turning 3D man
+   takes its place the moment he is ready, and on a phone that cannot do
+   WebGL the still simply stays - the arch is never empty */
+.suit-still{position:absolute;z-index:2;inset:0;margin:auto;height:100%;width:100%;object-fit:contain;pointer-events:none}
+.suit-caption{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+ width:min(364px,86%);margin:0 auto;padding-top:14px}
+.suit-caption b{font-family:var(--serif);font-size:18px;color:var(--navy);font-weight:600}
+.suit-caption span{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-dark);font-weight:600;white-space:nowrap}
+.hero h1{font-size:clamp(54px,7.2vw,104px);letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--gold-dark);font-weight:400}
+.hero .lede{max-width:46ch;color:var(--muted);font-size:17px;margin:28px 0 36px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.hero-note{display:flex;gap:34px;margin-top:52px;padding-top:24px;border-top:1px solid var(--line);max-width:520px}
+.hero-note div b{display:block;font-family:var(--serif);font-size:19px;color:var(--navy);font-weight:600}
+.hero-note div span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hero-photo{position:relative;justify-self:end;width:min(470px,100%)}
+.hero-photo .main-img{width:100%;height:620px;object-fit:cover;object-position:top}
+.hero-photo::before{content:"";position:absolute;inset:-18px 18px 18px -18px;border:1px solid var(--gold);z-index:-1}
+.hero-tag{position:absolute;left:-58px;bottom:44px;background:#fff;padding:18px 22px;box-shadow:0 24px 50px rgba(11,29,58,.14);max-width:230px}
+.hero-tag b{font-family:var(--serif);color:var(--navy);font-size:18px;display:block}
+.hero-tag span{font-size:12px;color:var(--muted);line-height:1.5;display:block;margin-top:4px}
+.hero-tag i{color:var(--gold-dark);font-style:normal;font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
+.scroll-hint{position:absolute;bottom:22px;left:28px;z-index:3;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl}
+
+/* sections */
+section.block{padding:110px 0}
+.off{background:var(--off)}
+.split-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:56px;flex-wrap:wrap}
+.split-head h2{font-size:clamp(36px,4.4vw,58px);max-width:14ch}
+.split-head p{color:var(--muted);max-width:42ch;margin:0}
+.intro{text-align:center;max-width:820px;margin:0 auto}
+.intro .eyebrow::after{content:"";display:inline-block;width:34px;height:1px;background:var(--gold);vertical-align:middle;margin-left:14px}
+.intro h2{font-size:clamp(34px,4.6vw,56px);line-height:1.2}
+.intro h2 em{color:var(--gold-dark)}
+.intro p{color:var(--muted);margin:26px auto 0;max-width:62ch}
+
+/* products */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.card{background:none;border:0;text-align:left;padding:0;color:inherit}
+.card .ph{overflow:hidden;background:var(--off);position:relative}
+.card img{width:100%;height:430px;object-fit:cover;object-position:top;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card:hover img{transform:scale(1.055)}
+.card .view{position:absolute;left:0;right:0;bottom:0;background:rgba(11,29,58,.92);color:#fff;text-align:center;
+ font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:14px;transform:translateY(100%);transition:.35s}
+.card:hover .view{transform:none}
+.card .meta{display:flex;justify-content:space-between;gap:14px;padding:18px 2px 0;align-items:baseline}
+.card h3{font-size:20px}
+.card .cat{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.price{color:var(--gold-dark);font-weight:600;white-space:nowrap}
+
+/* dark banner */
+.dark{background:var(--navy);color:#dbe2ef;overflow:hidden}
+.dark-grid{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.dark-copy{padding:100px 70px 100px max(28px,calc((100vw - 1280px)/2 + 28px));align-self:center}
+.dark h2{color:#fff;font-size:clamp(38px,4.6vw,62px)}
+.dark h2 em{color:var(--gold)}
+.dark p{color:#aeb9cf;max-width:46ch;margin:24px 0 36px}
+.dark img{width:100%;height:100%;min-height:560px;object-fit:cover;object-position:top}
+.dark .eyebrow{color:var(--gold)}
+
+/* craft */
+.craft{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.craft .imgs{position:relative}
+.craft .imgs .a{width:78%;height:540px;object-fit:cover}
+.craft .imgs .b{position:absolute;right:0;bottom:-46px;width:46%;height:300px;object-fit:cover;border:10px solid #fff}
+.craft h2{font-size:clamp(36px,4.4vw,56px)}
+.craft p{color:var(--muted)}
+.steps{margin-top:36px;border-top:1px solid var(--line)}
+.steps div{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.steps b{font-family:var(--serif);color:var(--gold-dark);font-size:20px}
+.steps h3{font-size:19px;margin-bottom:4px}
+.steps p{margin:0;font-size:14px}
+
+/* services */
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);background:#fff}
+.services div{padding:42px 38px}
+.services div+div{border-left:1px solid var(--line)}
+.services svg{width:30px;height:30px;stroke:var(--gold-dark);fill:none;stroke-width:1.4;margin-bottom:18px}
+.services h3{font-size:21px;margin-bottom:8px}
+.services p{color:var(--muted);font-size:14px;margin:0}
+
+/* page heads */
+.page-head{padding:92px 0 60px;text-align:center}
+.page-head .eyebrow::after{content:"";display:inline-block;width:34px;height:1px;background:var(--gold);vertical-align:middle;margin-left:14px}
+.page-head h1{font-size:clamp(44px,6vw,78px)}
+.page-head h1 em{color:var(--gold-dark)}
+.page-head p{color:var(--muted);max-width:58ch;margin:22px auto 0}
+.filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:54px}
+.filters button{background:none;border:1px solid var(--line);padding:11px 24px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.filters button:hover{border-color:var(--gold)}
+
+/* collections */
+.col{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:70px;padding:70px 0;border-top:1px solid var(--line)}
+.col:nth-child(even){grid-template-columns:.9fr 1.1fr}
+.col:nth-child(even) .col-img{order:2}
+.col img{width:100%;height:520px;object-fit:cover;object-position:center}
+.col h2{font-size:clamp(34px,4vw,52px)}
+.col p{color:var(--muted);max-width:44ch;margin:20px 0 30px}
+.col .num{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:22px}
+
+/* about */
+.about-hero img{width:100%;height:560px;object-fit:cover}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.values h3{font-size:24px;margin-bottom:10px}
+.values p{color:var(--muted);font-size:15px;margin:0}
+.values .rule{width:44px;height:1px;background:var(--gold);margin-bottom:22px}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:80px;align-items:start}
+.detail{padding:24px 0;border-bottom:1px solid var(--line)}
+.detail:first-child{padding-top:0}
+.detail span{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-dark);font-weight:600}
+.detail p{margin:8px 0 0;color:var(--navy);font-family:var(--serif);font-size:21px}
+label{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
+input,textarea,select{width:100%;border:1px solid var(--line);background:#fff;padding:15px 16px;font:inherit;color:var(--ink);margin-bottom:22px;border-radius:0;min-height:48px}
+input:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.notice{background:var(--off);border:1px solid var(--line);padding:18px 20px;font-size:14px;color:var(--ink);margin-top:20px;display:none}
+.notice.on{display:block}
+
+/* footer */
+footer{background:var(--navy);color:#aeb9cf;margin-top:0}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:50px;padding:84px 0 60px}
+footer .logo{color:#fff;padding:0}
+footer p{font-size:14px;max-width:34ch}
+footer h4{color:#fff;font-size:11px;letter-spacing:.26em;text-transform:uppercase;margin:6px 0 20px}
+footer .flinks button{display:block;background:none;border:0;color:#aeb9cf;padding:7px 0;font-size:14px;min-height:36px;text-align:left}
+footer .flinks button:hover{color:var(--gold)}
+.foot-base{border-top:1px solid rgba(255,255,255,.14);padding:24px 0 34px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px;color:#7e8ba5}
+
+/* modal + drawer */
+.scrim{position:fixed;inset:0;background:rgba(11,29,58,.55);z-index:80;opacity:0;pointer-events:none;transition:.3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.modal{display:none;position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-46%);width:min(920px,calc(100vw - 32px));
+ max-height:calc(100vh - 40px);overflow:auto;background:#fff;opacity:0;pointer-events:none;visibility:hidden;transition:.35s}
+.modal.on{display:block;opacity:1;pointer-events:auto;visibility:visible;transform:translate(-50%,-50%)}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr}
+.modal img{width:100%;height:100%;min-height:520px;object-fit:cover;object-position:top}
+.modal-copy{padding:52px 46px;position:relative}
+.modal-copy h2{font-size:38px;margin-bottom:10px}
+.modal-copy .price{font-size:20px}
+.modal-copy p{color:var(--muted);font-size:15px}
+.x{position:absolute;top:14px;right:14px;background:#fff;border:1px solid var(--line);width:42px;height:42px;font-size:17px;color:var(--navy);z-index:2}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 28px}
+.sizes button{border:1px solid var(--line);background:#fff;min-width:52px;padding:11px 14px;color:var(--navy)}
+.sizes button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fabric{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;margin-top:26px}
+.drawer{position:fixed;z-index:90;top:0;right:0;height:100dvh;width:min(430px,100vw);background:#fff;
+ transform:translateX(102%);display:none;flex-direction:column;box-shadow:-30px 0 60px rgba(11,29,58,.16)}
+.drawer.on{display:flex;transform:none;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:24px 28px;border-bottom:1px solid var(--line)}
+.drawer-head h2{font-size:26px}
+.drawer-head .x{position:static}
+.bag-items{flex:1;overflow:auto;padding:10px 28px}
+.bag-item{display:grid;grid-template-columns:74px 1fr auto;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);align-items:center}
+.bag-item img{width:74px;height:94px;object-fit:cover;object-position:top}
+.bag-item h3{font-size:17px}
+.bag-item span{font-size:12px;color:var(--muted);display:block;margin:4px 0 10px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line)}
+.qty button{width:36px;min-height:36px;background:none;border:0;font-size:16px;color:var(--navy)}
+.qty b{min-width:26px;text-align:center;font-size:14px}
+.remove{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;padding:8px 0}
+.drawer-foot{border-top:1px solid var(--line);padding:24px 28px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.total{display:flex;justify-content:space-between;font-family:var(--serif);font-size:22px;color:var(--navy);margin-bottom:18px}
+.drawer-foot .btn{width:100%;justify-content:center}
+.empty{text-align:center;padding:70px 20px;color:var(--muted)}
+.empty b{font-family:var(--serif);font-size:24px;color:var(--navy);display:block;margin-bottom:8px}
+.small{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);
+ background:var(--navy);color:#fff;padding:15px 26px;z-index:120;font-size:13px;letter-spacing:.06em;transition:.4s;box-shadow:0 20px 40px rgba(11,29,58,.3)}
+.toast.on{transform:translate(-50%,0)}
+.toast b{color:var(--gold)}
+
+@media(max-width:1000px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .craft{gap:50px}
+ .dark-copy{padding:70px 40px}
+ .foot{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+ .wrap{padding:0 20px}
+ .burger{display:block}
+ nav.main{display:none;position:absolute;top:76px;left:0;right:0;background:#fff;flex-direction:column;padding:14px 20px 22px;border-bottom:1px solid var(--line)}
+ nav.main.open{display:flex}
+ nav.main button{text-align:left;padding:14px 4px;font-size:13px;border-bottom:1px solid var(--off)}
+ .logo{font-size:22px}
+ .bagbtn{padding:8px 12px}.bagbtn .bt{display:none}
+ .hero{background:#fff}
+ .hero-grid{grid-template-columns:1fr;min-height:0;padding-top:40px;padding-bottom:52px;gap:26px}
+ .suit-stage{height:552px}
+ .hero-grid>div:first-child{display:contents}
+ .hero-grid .eyebrow{order:1;margin-bottom:0}
+ .hero h1{order:2}
+ .suit-stage{order:3}
+ .hero .lede{order:4;margin:0}
+ .hero-ctas{order:5}
+ .hero-note{order:6;margin-top:6px}
+ .suit-caption{width:96%}
+ .suit-caption b{white-space:nowrap;font-size:17px}
+ .suit-caption span{letter-spacing:.14em}
+ .hero h1{font-size:56px}
+ .hero-photo{justify-self:center;width:100%}
+ .hero-photo .main-img{height:480px}
+ .hero-tag{left:14px;bottom:18px}
+ .scroll-hint{display:none}
+ .hero-note{gap:22px;flex-wrap:wrap}
+ section.block{padding:72px 0}
+ .grid,.grid.three{grid-template-columns:1fr 1fr;gap:18px}
+ .card img{height:260px}
+ .card h3{font-size:16px}.card .meta{flex-direction:column;gap:2px}
+ .dark-grid,.craft,.col,.col:nth-child(even),.contact-grid{grid-template-columns:1fr}
+ .dark-copy{padding:64px 20px}
+ .dark img{min-height:420px}
+ .craft .imgs .a{height:420px}.craft .imgs .b{bottom:-30px;height:220px}
+ .craft{padding-bottom:20px}
+ .services,.values{grid-template-columns:1fr}
+ .services div+div{border-left:0;border-top:1px solid var(--line)}
+ .col{gap:30px;padding:52px 0}.col:nth-child(even) .col-img{order:0}.col img{height:380px}
+ .about-hero img{height:340px}
+ .form-row{grid-template-columns:1fr}
+ .modal-grid{grid-template-columns:1fr}
+ .modal img{min-height:0;height:340px}
+ .modal-copy{padding:34px 24px}
+ .foot{grid-template-columns:1fr;gap:34px;padding:60px 0 40px}
+ .page-head{padding:64px 0 44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <button class="logo" data-go="home" aria-label="Velora home">VEL<span>O</span>RA</button>
+    <nav class="main" id="nav" aria-label="Main">
+      <button data-go="home" class="active">Home</button>
+      <button data-go="shop">Shop</button>
+      <button data-go="collections">Collections</button>
+      <button data-go="about">About</button>
+      <button data-go="contact">Contact</button>
+    </nav>
+    <div class="tools">
+      <button class="bagbtn" id="openBag"><span class="bt">Bag</span><span class="count" id="bagCount">0</span></button>
+      <button class="burger" id="burger" aria-label="Open menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<div class="page on" id="page-home">
+  <div class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow hero-in">The Autumn Edit</p>
+        <h1 class="hero-in">Quietly<br><em>commanding.</em></h1>
+        <p class="lede hero-in">Tailored clothing in deep navy, ivory and champagne — cut close, finished by hand, and made to be worn for years, not seasons.</p>
+        <div class="hero-ctas hero-in">
+          <button class="btn" data-go="shop">Shop the collection</button>
+          <button class="btn ghost" data-go="collections">Explore</button>
+        </div>
+        <div class="hero-note hero-in">
+          <div><b>Natural cloth</b><span>Wool · Cotton · Silk</span></div>
+          <div><b>Small runs</b><span>Cut to order</span></div>
+          <div><b>Fitted free</b><span>First alteration</span></div>
+        </div>
+      </div>
+      <div class="suit-stage">
+        <div id="scene" tabindex="0" role="img"
+             aria-label="A man wearing a black suit with a white shirt and tie, shown in three dimensions and slowly turning full circle. Drag sideways, or use the arrow keys, to turn him yourself.">
+          <img class="suit-still" id="suitStill" src="assets/44dc36476213.png" alt="" fetchpriority="high">
+        </div>
+        <div class="suit-caption"><b>The Midnight Suit</b><span id="suitHint">360° · Drag to turn</span></div>
+      </div>
+    </div>
+    <div class="scroll-hint">Scroll</div>
+  </div>
+
+  <section class="block">
+    <div class="wrap intro reveal">
+      <p class="eyebrow">The House</p>
+      <h2>Clothing that does not need to <em>raise its voice</em> to be noticed.</h2>
+      <p>Every Velora piece begins with the cloth — heavy wool that holds a shoulder, cotton that keeps a collar, knitwear that softens with wear. No logos shouted across the chest. Just line, weight and fit.</p>
+    </div>
+  </section>
+
+  <section class="block off" style="padding-top:90px">
+    <div class="wrap">
+      <div class="split-head reveal">
+        <div><p class="eyebrow">Selected Pieces</p><h2>Worn on repeat</h2></div>
+        <p>Four pieces our customers come back for. Tap any piece to see the cloth, the fit and the sizes.</p>
+      </div>
+      <div class="grid" id="featured"></div>
+      <div style="text-align:center;margin-top:56px"><button class="btn ghost" data-go="shop">View everything</button></div>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="dark-grid">
+      <div class="dark-copy reveal">
+        <p class="eyebrow">Midnight Tailoring</p>
+        <h2>After dark, <em>navy</em> does the talking.</h2>
+        <p>Our evening line is built around one colour, dyed deep enough to read black in low light and rich blue the moment you step into it.</p>
+        <button class="btn light" data-shop="tailoring">Shop tailoring</button>
+      </div>
+      <img src="assets/42865aaf8028.jpg" alt="Model in a black high-neck knit against a grey studio backdrop">
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap craft">
+      <div class="imgs reveal">
+        <img class="a" src="assets/2332089a7041.jpg" alt="A tailor's hands cutting cloth on a wooden worktable">
+        <img class="b" src="assets/ea880b5f4e9c.jpg" alt="Folded ivory and oatmeal knitwear">
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">The Atelier</p>
+        <h2>Made slowly,<br>on purpose.</h2>
+        <p style="margin:22px 0 0">We cut in small runs and finish each garment at one bench, by one pair of hands. It takes longer. You can feel why.</p>
+        <div class="steps">
+          <div><b>01</b><div><h3>The cloth</h3><p>Natural fibres chosen for weight and drape before colour.</p></div></div>
+          <div><b>02</b><div><h3>The cut</h3><p>Patterns graded by hand so every size keeps its line.</p></div></div>
+          <div><b>03</b><div><h3>The finish</h3><p>Hand-set collars, bound seams, horn and mother-of-pearl buttons.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block off" style="padding:80px 0">
+    <div class="wrap">
+      <div class="services reveal">
+        <div>
+          <svg viewBox="0 0 24 24"><path d="M4 20L20 4M4 4h5M4 4v5M20 20h-5M20 20v-5"/></svg>
+          <h3>First fitting free</h3><p>Sleeves, hems and waists adjusted on us, so the piece fits you and not a size chart.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>
+          <h3>Considered delivery</h3><p>Garments travel flat in cloth, not plastic — pressed and ready to wear on arrival.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1-1 6M3 20v-5h5"/></svg>
+          <h3>Easy exchanges</h3><p>Changed your mind on size or colour? Send it back within 30 days, no questions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ SHOP ============ -->
+<div class="page" id="page-shop">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">The Collection</p>
+      <h1>Shop <em>Velora</em></h1>
+      <p>A short rail, deliberately. Every piece here earns its place — and pairs with everything else on it.</p>
+    </div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">Everything</button>
+      <button data-f="outerwear">Outerwear</button>
+      <button data-f="tailoring">Tailoring</button>
+      <button data-f="essentials">Essentials</button>
+    </div>
+    <div class="grid three" id="shopGrid" style="padding-bottom:110px"></div>
+  </div>
+</div>
+
+<!-- ============ COLLECTIONS ============ -->
+<div class="page" id="page-collections">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Three Moods</p>
+      <h1>The <em>collections</em></h1>
+      <p>One wardrobe, three registers — the coat you arrive in, the tailoring you work in, the knit you live in.</p>
+    </div>
+    <div style="padding-bottom:90px">
+      <div class="col">
+        <div class="col-img"><img src="assets/3e0a9984c741.webp" alt="Long deep navy wool overcoat worn outdoors"></div>
+        <div><span class="num">Nº 1</span><h2>Midnight Outerwear</h2>
+          <p>Long coats with real weight to them. Double-faced wool, storm collars, and pockets placed where hands actually fall.</p>
+          <button class="btn" data-shop="outerwear">Shop outerwear</button></div>
+      </div>
+      <div class="col">
+        <div class="col-img"><img src="assets/cda8b53f7afb.png" alt="Ivory tailored blazer and matching trousers"></div>
+        <div><span class="num">Nº 2</span><h2>Ivory Tailoring</h2>
+          <p>Soft-shouldered suits and separates in ivory and navy. Structured enough for the room, easy enough for the whole day.</p>
+          <button class="btn" data-shop="tailoring">Shop tailoring</button></div>
+      </div>
+      <div class="col">
+        <div class="col-img"><img src="assets/ea880b5f4e9c.jpg" alt="Stack of folded natural knitwear"></div>
+        <div><span class="num">Nº 3</span><h2>Atelier Essentials</h2>
+          <p>The quiet foundations — poplin shirts, fine-gauge knits, the pieces everything else is built on.</p>
+          <button class="btn" data-shop="essentials">Shop essentials</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ABOUT ============ -->
+<div class="page" id="page-about">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Our Story</p>
+      <h1>Less, but <em>better.</em></h1>
+      <p>Velora started with a simple frustration: wardrobes full of clothes, and nothing that felt right. So we made fewer things, properly.</p>
+    </div>
+  </div>
+  <div class="about-hero"><img src="assets/d8e062bd1d57.jpg" alt="A rail of navy, ivory and white garments in the Velora studio"></div>
+  <section class="block">
+    <div class="wrap">
+      <div class="intro" style="margin-bottom:80px">
+        <p class="eyebrow">What We Believe</p>
+        <h2>A garment should get <em>better</em> the longer you own it.</h2>
+        <p>Wool that moulds to your shoulders. Cotton that softens at the collar. A coat that still looks like the day you bought it, five winters on. That is the whole brief — everything else is detail.</p>
+      </div>
+      <div class="values">
+        <div><div class="rule"></div><h3>Natural cloth only</h3><p>Wool, cotton, linen and silk. Fibres that breathe, drape and age with dignity — never shine, never pill into regret.</p></div>
+        <div><div class="rule"></div><h3>Small runs</h3><p>We cut what we can finish well. When a cloth runs out, the piece retires. Nothing is made to be marked down.</p></div>
+        <div><div class="rule"></div><h3>Repairs, always</h3><p>A loose button or a worn lining is not the end of a garment. Send it home and we will put it right.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="dark">
+    <div class="dark-grid">
+      <div class="dark-copy">
+        <p class="eyebrow">Visit the Studio</p>
+        <h2>Try it on, <em>properly.</em></h2>
+        <p>Appointments are unhurried and one-to-one. Coffee first, cloth second, and no pressure to leave with anything but the right fit.</p>
+        <button class="btn light" data-go="contact">Book an appointment</button>
+      </div>
+      <img src="assets/0db6d0ba57e7.jpg" alt="Clothing rails inside a calm, light-filled boutique">
+    </div>
+  </section>
+</div>
+
+<!-- ============ CONTACT ============ -->
+<div class="page" id="page-contact">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Say Hello</p>
+      <h1>Talk to the <em>atelier</em></h1>
+      <p>Sizing questions, appointments, repairs, or a piece you wish existed — write to us.</p>
+    </div>
+    <div class="contact-grid" style="padding-bottom:110px">
+      <div>
+        <div class="detail"><span>Studio</span><p>Your address here</p></div>
+        <div class="detail"><span>Email</span><p>hello@yourbrand.com</p></div>
+        <div class="detail"><span>Phone / WhatsApp</span><p>+000 000 0000</p></div>
+        <div class="detail"><span>Hours</span><p>Mon – Sat, by appointment</p></div>
+      </div>
+      <form id="contactForm">
+        <div class="form-row">
+          <div><label for="cname">Your name</label><input id="cname" required autocomplete="name" placeholder="Full name"></div>
+          <div><label for="cemail">Email</label><input id="cemail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+        </div>
+        <label for="ctopic">This is about</label>
+        <select id="ctopic"><option>An appointment</option><option>Sizing &amp; fit</option><option>An order</option><option>A repair</option><option>Something else</option></select>
+        <label for="cmsg">Message</label>
+        <textarea id="cmsg" rows="5" required placeholder="Tell us what you need…"></textarea>
+        <button class="btn" type="submit">Prepare my message</button>
+        <div class="notice" id="contactNotice"></div>
+      </form>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="logo">VEL<span>O</span>RA</div>
+        <p>Tailored clothing in navy, ivory and champagne. Cut in small runs, finished by hand.</p>
+      </div>
+      <div><h4>Shop</h4><div class="flinks">
+        <button data-shop="outerwear">Outerwear</button>
+        <button data-shop="tailoring">Tailoring</button>
+        <button data-shop="essentials">Essentials</button>
+        <button data-go="collections">Collections</button>
+      </div></div>
+      <div><h4>The House</h4><div class="flinks">
+        <button data-go="about">Our story</button>
+        <button data-go="contact">Appointments</button>
+        <button data-go="contact">Repairs</button>
+        <button data-go="contact">Contact</button>
+      </div></div>
+      <div><h4>Studio</h4><p>Your address here<br>hello@yourbrand.com<br>Mon – Sat, by appointment</p></div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Velora</span>
+      <span>Sample concept — brand name, pieces, prices and contact details are placeholders, ready to swap for the real ones.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Product details">
+  <button class="x" id="closeModal" aria-label="Close">✕</button>
+  <div class="modal-grid">
+    <img id="mImg" src="assets/3e0a9984c741.webp" alt="Selected garment">
+    <div class="modal-copy">
+      <p class="eyebrow" id="mCat"></p>
+      <h2 id="mName"></h2>
+      <div class="price" id="mPrice"></div>
+      <p id="mDesc"></p>
+      <label>Size</label>
+      <div class="sizes" id="mSizes"></div>
+      <button class="btn" id="addBag" style="width:100%;justify-content:center">Add to bag</button>
+      <p class="fabric" id="mFabric"></p>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Shopping bag">
+  <div class="drawer-head"><h2>Your bag</h2><button class="x" id="closeBag" aria-label="Close bag">✕</button></div>
+  <div class="bag-items" id="bagItems"></div>
+  <div class="drawer-foot" id="bagFoot">
+    <div class="total"><span>Total</span><span id="bagTotal">$0</span></div>
+    <button class="btn" id="checkout">Checkout</button>
+    <p class="small" id="checkoutNote">First fitting included · 30-day exchanges</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/917872562b10.js"></script>
+<script src="assets/7a53e50fe8ae.js"></script>
+<script src="assets/2d26f4c06049.js"></script>
+<script src="assets/489bcf6d9c69.js"></script>
+<script>
+var PRODUCTS=[
+ {id:"coat",name:"The Midnight Overcoat",cat:"outerwear",catLabel:"Outerwear",price:485,img:"assets/3e0a9984c741.webp",
+  alt:"Model wearing a long deep navy overcoat",
+  desc:"Our signature coat, cut long with a high storm collar and a clean, button-hidden front. Heavy enough to fall straight, soft enough to move with you.",
+  fabric:"Double-faced wool · Horn buttons · Half-canvas construction",sizes:["S","M","L","XL"]},
+ {id:"blazer",name:"Ivory Tailored Blazer",cat:"tailoring",catLabel:"Tailoring",price:390,img:"assets/cda8b53f7afb.png",
+  alt:"Ivory tailored blazer with matching trousers",
+  desc:"A soft-shouldered blazer in warm ivory, with a long lapel and a waist that is shaped, not squeezed. Wear it as a suit or over everything you own.",
+  fabric:"Wool and silk twill · Mother-of-pearl buttons · Bound seams",sizes:["XS","S","M","L","XL"]},
+ {id:"trench",name:"The Champagne Trench",cat:"outerwear",catLabel:"Outerwear",price:420,img:"assets/7c742a97a493.png",
+  alt:"Model in a belted champagne trench coat",
+  desc:"The trench, stripped back to what matters: a strong collar, a real belt, and cotton gabardine that shrugs off weather and keeps its line.",
+  fabric:"Cotton gabardine · Storm flap · Fully lined",sizes:["XS","S","M","L"]},
+ {id:"trousers",name:"Navy Cigarette Trouser",cat:"tailoring",catLabel:"Tailoring",price:210,img:"assets/f4c7ce6c5fea.jpg",
+  alt:"Slim navy tailored trousers with a white top",
+  desc:"A clean, narrow trouser with a flat front and a cropped, deliberate hem. The hardest-working piece in the collection.",
+  fabric:"High-twist wool · Extended waistband · Crease that holds",sizes:["XS","S","M","L","XL"]},
+ {id:"shirt",name:"White Poplin Shirt",cat:"essentials",catLabel:"Essentials",price:145,img:"assets/06b5a7901981.webp",
+  alt:"Folded crisp white dress shirt",
+  desc:"One shirt, done properly. A collar that stands without stays, single-needle stitching, and poplin that gets softer every wash.",
+  fabric:"Egyptian cotton poplin · Mother-of-pearl buttons",sizes:["S","M","L","XL","XXL"]},
+ {id:"knit",name:"Midnight High-Neck Knit",cat:"essentials",catLabel:"Essentials",price:165,img:"assets/42865aaf8028.jpg",
+  alt:"Model in a black high-neck fine knit",
+  desc:"Fine-gauge knit with a high, soft neck and no bulk anywhere. Under a blazer, over a shirt, or entirely on its own.",
+  fabric:"Merino wool · Fully fashioned · Hand-linked seams",sizes:["XS","S","M","L","XL"]}
+];
+var bag=[], current=null, currentSize=null, filter="all";
+var $=function(s){return document.querySelector(s)};
+var money=function(n){return "$"+n.toLocaleString()};
+
+function cardHTML(p){
+ return '<button class="card" data-product="'+p.id+'"><span class="ph" style="display:block"><img src="'+p.img+'" alt="'+p.alt+'"><span class="view">View piece</span></span>'+
+ '<span class="meta"><span><h3>'+p.name+'</h3><span class="cat" style="display:block">'+p.catLabel+'</span></span><span class="price">'+money(p.price)+'</span></span></button>';
+}
+function renderShop(){
+ var list=PRODUCTS.filter(function(p){return filter==="all"||p.cat===filter});
+ $("#shopGrid").innerHTML=list.map(cardHTML).join("");
+ bindCards($("#shopGrid"));
+ if(window.gsap && !reduced && document.getElementById("page-shop").classList.contains("on")) gsap.from("#shopGrid .card",{y:34,opacity:0,duration:.7,stagger:.08,ease:"power3.out",clearProps:"all"});
+}
+function bindCards(scope){
+ scope.querySelectorAll("[data-product]").forEach(function(el){
+  el.addEventListener("click",function(){openProduct(el.getAttribute("data-product"))});
+ });
+}
+$("#featured").innerHTML=PRODUCTS.slice(0,4).map(cardHTML).join("");
+bindCards($("#featured"));
+
+/* navigation */
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function go(page){
+ document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on")});
+ $("#page-"+page).classList.add("on");
+ document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-go")===page)});
+ $("#nav").classList.remove("open");
+ window.scrollTo(0,0);
+ if(window.ScrollTrigger) ScrollTrigger.refresh();
+ if(window.gsap && !reduced && page!=="home")
+   gsap.from("#page-"+page+" .page-head > *",{y:26,opacity:0,duration:.8,stagger:.1,ease:"power3.out",clearProps:"all"});
+}
+document.querySelectorAll("[data-go]").forEach(function(b){
+ b.addEventListener("click",function(){go(b.getAttribute("data-go"))});
+});
+document.querySelectorAll("[data-shop]").forEach(function(b){
+ b.addEventListener("click",function(){setFilter(b.getAttribute("data-shop"));go("shop");renderShop()});
+});
+function setFilter(f){
+ filter=f;
+ document.querySelectorAll("#filters button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-f")===f)});
+}
+document.querySelectorAll("#filters button").forEach(function(b){
+ b.addEventListener("click",function(){setFilter(b.getAttribute("data-f"));renderShop()});
+});
+$("#burger").addEventListener("click",function(){$("#nav").classList.toggle("open")});
+renderShop();
+
+/* product modal */
+function openProduct(id){
+ current=PRODUCTS.find(function(p){return p.id===id});
+ currentSize=current.sizes[Math.min(1,current.sizes.length-1)];
+ $("#mImg").src=current.img; $("#mImg").alt=current.alt;
+ $("#mCat").textContent=current.catLabel;
+ $("#mName").textContent=current.name;
+ $("#mPrice").textContent=money(current.price);
+ $("#mDesc").textContent=current.desc;
+ $("#mFabric").textContent=current.fabric;
+ $("#mSizes").innerHTML=current.sizes.map(function(s){
+   return '<button data-size="'+s+'" class="'+(s===currentSize?"on":"")+'">'+s+"</button>"}).join("");
+ $("#mSizes").querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click",function(){
+   currentSize=b.getAttribute("data-size");
+   $("#mSizes").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});
+  });
+ });
+ $("#modal").classList.add("on"); $("#scrim").classList.add("on");
+}
+function closeAll(){$("#modal").classList.remove("on");$("#drawer").classList.remove("on");$("#scrim").classList.remove("on")}
+$("#closeModal").addEventListener("click",closeAll);
+$("#closeBag").addEventListener("click",closeAll);
+$("#scrim").addEventListener("click",closeAll);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll()});
+
+var toastTimer;
+function toast(html){
+ var t=$("#toast"); t.innerHTML=html; t.classList.add("on");
+ clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("on")},2600);
+}
+$("#addBag").addEventListener("click",function(){
+ var found=bag.find(function(i){return i.id===current.id&&i.size===currentSize});
+ if(found) found.qty++; else bag.push({id:current.id,size:currentSize,qty:1});
+ renderBag(); closeAll();
+ toast("<b>"+current.name+"</b> · size "+currentSize+" — added to your bag");
+});
+
+/* bag */
+function renderBag(){
+ var n=bag.reduce(function(a,i){return a+i.qty},0);
+ $("#bagCount").textContent=n;
+ if(!bag.length){
+  $("#bagItems").innerHTML='<div class="empty"><b>Your bag is empty</b>Beautiful things are waiting on the rail.</div>';
+  $("#bagFoot").style.display="none"; return;
+ }
+ $("#bagFoot").style.display="";
+ $("#bagItems").innerHTML=bag.map(function(i,idx){
+  var p=PRODUCTS.find(function(x){return x.id===i.id});
+  return '<div class="bag-item"><img src="'+p.img+'" alt="'+p.alt+'"><div><h3>'+p.name+'</h3><span>Size '+i.size+' · '+money(p.price)+'</span>'+
+  '<span class="qty"><button data-dec="'+idx+'" aria-label="One fewer">−</button><b>'+i.qty+'</b><button data-inc="'+idx+'" aria-label="One more">+</button></span> '+
+  '<button class="remove" data-del="'+idx+'">Remove</button></div><b>'+money(p.price*i.qty)+'</b></div>';
+ }).join("");
+ $("#bagTotal").textContent=money(bag.reduce(function(a,i){
+   return a+PRODUCTS.find(function(x){return x.id===i.id}).price*i.qty},0));
+ $("#bagItems").querySelectorAll("[data-inc]").forEach(function(b){b.onclick=function(){bag[+b.dataset.inc].qty++;renderBag()}});
+ $("#bagItems").querySelectorAll("[data-dec]").forEach(function(b){b.onclick=function(){var i=bag[+b.dataset.dec];i.qty--;if(i.qty<1)bag.splice(+b.dataset.dec,1);renderBag()}});
+ $("#bagItems").querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){bag.splice(+b.dataset.del,1);renderBag()}});
+}
+renderBag();
+$("#openBag").addEventListener("click",function(){$("#drawer").classList.add("on");$("#scrim").classList.add("on")});
+$("#checkout").addEventListener("click",function(){
+ $("#checkoutNote").textContent="This sample shop has no payment connected yet — connect Stripe, Paystack or WhatsApp ordering to take real orders.";
+});
+
+/* contact */
+$("#contactForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var text="Hello Velora,\n\n"+$("#cmsg").value+"\n\n— "+$("#cname").value+" ("+$("#cemail").value+")\nAbout: "+$("#ctopic").value;
+ var note=$("#contactNotice"); note.classList.add("on");
+ note.innerHTML="<b>Your message is ready.</b> This sample site has no inbox connected yet, so copy it and send it however you like.<br><br>"+
+  '<button class="btn ghost" id="copyMsg" type="button">Copy message</button>';
+ $("#copyMsg").addEventListener("click",function(){
+  if(navigator.clipboard) navigator.clipboard.writeText(text);
+  toast("<b>Copied.</b> Paste it into email or WhatsApp.");
+ });
+});
+
+/* GSAP motion */
+if(window.gsap && !reduced){
+ gsap.registerPlugin(ScrollTrigger);
+ /* rise only, never fade: on a slow phone a fade can leave the buttons invisible */
+ gsap.from(".hero-in",{y:26,duration:.9,stagger:.08,ease:"power3.out",clearProps:"transform"});
+ document.querySelectorAll("#page-home .reveal").forEach(function(el){
+  gsap.from(el,{y:46,opacity:0,duration:1,ease:"power3.out",immediateRender:false,clearProps:"transform,opacity",
+   scrollTrigger:{trigger:el,start:"top 88%"}});
+ });
+}
+
+/* Three.js — a man wearing the black suit, in true 3D, turning full circle.
+   Model: "Man in Business Suit", CC0 1.0, from mint.gg/free-3d-models/man-in-business-suit
+   (no attribution required; kept here so the source stays known).
+   Started just after the page itself, so WebGL start-up on a slow phone
+   never holds up the first paint - the still of the suit is already there. */
+function startSuit(){
+ var host=$("#scene"), still=$("#suitStill");
+ /* if true 3D cannot run here, the still of the suit stays in the arch */
+ function keepStill(){ var h=$("#suitHint"); if(h) h.textContent="Black · Tailored"; }
+ if(!window.THREE || !THREE.GLTFLoader || !window.VELORA_SUIT_GLB){ keepStill(); return; }
+
+ var renderer;
+ try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }
+ catch(e){ keepStill(); return; }
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.NeutralToneMapping;
+ renderer.toneMappingExposure=1.0;
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFShadowMap;
+ host.appendChild(renderer.domElement);
+
+ var scene=new THREE.Scene();
+ try{
+  var pmrem=new THREE.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),.04).texture;
+ }catch(e){}
+ var camera=new THREE.PerspectiveCamera(30,1,.1,30);
+
+ scene.add(new THREE.HemisphereLight(0xffffff,0xcfc7b8,.22));
+ var key=new THREE.DirectionalLight(0xfff1de,1.55);
+ key.position.set(2.6,3.4,3.2); key.castShadow=true;
+ key.shadow.mapSize.set(1024,1024);
+ key.shadow.camera.left=-1.3; key.shadow.camera.right=1.3;
+ key.shadow.camera.top=1.6;  key.shadow.camera.bottom=-1.6;
+ key.shadow.camera.near=.5;  key.shadow.camera.far=12;
+ key.shadow.bias=-0.0004;
+ scene.add(key);
+ /* warm rim, not blue: it edges the black cloth so lapels and folds still
+    read, without washing the suit pale or tinting it navy */
+ var rim=new THREE.DirectionalLight(0xf0dfc2,.9); rim.position.set(-3,1.8,-2.6); scene.add(rim);
+ var fill=new THREE.DirectionalLight(0xffffff,.3); fill.position.set(-2.4,.6,3); scene.add(fill);
+
+ /* the turntable: the man and his plinth turn together */
+ var turntable=new THREE.Group(); scene.add(turntable);
+ var FEET=-0.954;                       /* the model's shoe soles */
+ var stone=new THREE.MeshStandardMaterial({color:0xd9d2c4,roughness:.85,metalness:0});
+ var plinth=new THREE.Mesh(new THREE.CylinderGeometry(.37,.39,.07,72),stone);
+ plinth.position.y=FEET-.035; plinth.receiveShadow=true; plinth.castShadow=true;
+ turntable.add(plinth);
+ var trim=new THREE.Mesh(new THREE.TorusGeometry(.372,.005,12,96),
+   new THREE.MeshStandardMaterial({color:0xC9A66B,roughness:.3,metalness:.75}));
+ trim.rotation.x=Math.PI/2; trim.position.y=FEET-.008;
+ turntable.add(trim);
+
+ var ready=false;
+ /* The model travels inside assets/suit-model.js, with the page itself.
+    It used to be a separate .glb download, and that file never arrived
+    on the owner's phone - the arch stood empty. Parsing the bytes we
+    already have leaves nothing to go missing. */
+ try{
+  var bin=atob(window.VELORA_SUIT_GLB), bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  new THREE.GLTFLoader().parse(bytes.buffer,"",function(gltf){
+   /* the cloth is painted in the model's texture; a mesh that arrived
+      without it would stand there plain white, so in that case the still
+      of the black suit stays in the arch instead of a white man */
+   var meshes=0, clothed=true;
+   gltf.scene.traverse(function(o){
+    if(o.isMesh){
+     meshes++;
+     o.castShadow=true; o.receiveShadow=true;
+     if(o.material) o.material.envMapIntensity=.32;
+     var map=o.material && o.material.map, img=map && map.image;
+     if(!img || !(img.width||img.naturalWidth)) clothed=false;
+    }
+   });
+   if(!meshes || !clothed){ keepStill(); return; }
+   turntable.add(gltf.scene);
+   ready=true;
+   if(still && still.parentNode) still.parentNode.removeChild(still);
+  },keepStill);
+ }catch(e){ keepStill(); }
+
+ /* framing: head to shoes, whatever shape the stage is */
+ var CENTER_Y=-0.038, dist=4, lastW=0, lastH=0;
+ function size(){
+  var w=host.clientWidth, h=host.clientHeight;
+  if(!w||!h) return;
+  lastW=w; lastH=h;
+  renderer.setSize(w,h);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+  var t=Math.tan(camera.fov*Math.PI/360);
+  dist=Math.max((2.14/2)/t, (1.04/2)/(t*camera.aspect));
+ }
+ size(); window.addEventListener("resize",size);
+
+ /* turning: on its own, full circle — and by hand whenever someone drags */
+ var angle=-0.62, elev=0.07, dragging=false, resumeAt=0, px=0, py=0;
+ function hold(){ resumeAt=performance.now()+2600; }
+ host.addEventListener("pointerdown",function(e){
+  dragging=true; px=e.clientX; py=e.clientY; hold();
+  if(host.setPointerCapture) try{ host.setPointerCapture(e.pointerId); }catch(err){}
+ });
+ host.addEventListener("pointermove",function(e){
+  if(!dragging) return;
+  angle+=(e.clientX-px)*0.012;
+  elev=Math.max(-0.04,Math.min(0.42,elev+(e.clientY-py)*0.0035));
+  px=e.clientX; py=e.clientY; hold();
+ });
+ ["pointerup","pointercancel"].forEach(function(n){
+  host.addEventListener(n,function(){ dragging=false; hold(); });
+ });
+ host.addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft"){ angle-=.32; hold(); e.preventDefault(); }
+  if(e.key==="ArrowRight"){ angle+=.32; hold(); e.preventDefault(); }
+ });
+
+ var clock=new THREE.Clock();
+ (function loop(){
+  requestAnimationFrame(loop);
+  var dt=Math.min(clock.getDelta(),.05);
+  if(!document.getElementById("page-home").classList.contains("on")) return;
+  if(host.clientWidth!==lastW||host.clientHeight!==lastH) size();
+  if(ready && !reduced && !dragging && performance.now()>resumeAt) angle+=dt*0.38;
+  turntable.rotation.y=angle;
+  camera.position.set(0,CENTER_Y+Math.sin(elev)*dist,Math.cos(elev)*dist);
+  camera.lookAt(0,CENTER_Y,0);
+  renderer.render(scene,camera);
+ })();
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(startSuit,30); });
+else setTimeout(startSuit,30);
+</script>
+</body>
+</html>
